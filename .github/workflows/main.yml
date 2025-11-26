@@ -1,0 +1,33 @@
+name: TM Small Test (5 Runners)
+
+on: 
+  workflow_dispatch: # Manual Start Button
+
+jobs:
+  traffic-farm:
+    name: Runner-${{ matrix.id }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360 # 6 Hours Max
+    strategy:
+      fail-fast: false
+      max-parallel: 5 # Sirf 5 aik saath chalenge
+      matrix:
+        # Sirf 5 IDs
+        id: [1, 2, 3, 4, 5]
+
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v3
+
+    # --- TRAFFMONETIZER SETUP ---
+    - name: Start Traffmonetizer
+      run: |
+        echo "Starting Worker ID: ${{ matrix.id }}"
+        docker pull traffmonetizer/cli_v2:latest
+        docker run -d --restart=always --name tm traffmonetizer/cli_v2 start accept --token ${{ secrets.TM_TOKEN }}
+
+    # --- KEEP ALIVE (6 HOURS) ---
+    - name: Keep Alive
+      run: |
+        echo "Running safely with 5 runners..."
+        sleep 21500
